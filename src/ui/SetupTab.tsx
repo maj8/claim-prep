@@ -3,7 +3,7 @@ import type { Api } from '../app';
 import type { Account, Category, Need, Project, Rule, Setup } from '../lib/model';
 import { DEFAULT_CATEGORIES, ORACLE_EMAIL, newId } from '../lib/model';
 import { CODES_CSV_TEMPLATE, codesLink, codesToCsv, download, importCodesCsv, setupFromJson, setupToJson } from '../lib/io';
-import { Select, Sheet, Text, toast } from './bits';
+import { Seg, Select, Sheet, Text, toast } from './bits';
 import { copyText } from '../lib/send';
 import { CURRENCIES, chargeOptions } from './ReceiptView';
 
@@ -17,6 +17,8 @@ export function ProfileForm({ s, onChange }: { s: Setup; onChange: (s: Setup) =>
       <Text label="Last 4 digits of your university card (if you have one)" value={p.cardLast4} inputMode="numeric" maxLength={4}
         onInput={v => set({ cardLast4: v.replace(/\D/g, '').slice(0, 4) })}
         hint="Only the last four digits: enough to tell your university card from your own. The full number is never needed or kept. No university card? Leave this blank and every receipt is claimed back to you." />
+      <Seg label="When I press Send to Oracle" value={p.sendMode || 'email'} onChange={v => set({ sendMode: v as any })}
+        options={[{ value: 'email', label: 'Fill in the address (I attach the receipt)' }, { value: 'share', label: 'Attach the receipt (I paste the address)' }]} />
       <Select label="Home currency" value={p.homeCurrency} options={CURRENCIES.map(c => ({ value: c, label: c }))} onChange={v => set({ homeCurrency: v || 'GBP' })} />
     </>
   );

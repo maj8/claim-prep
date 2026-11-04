@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import type { Receipt, Setup } from './lib/model';
+import type { Receipt, SendMode, Setup } from './lib/model';
 import { blankReceipt, status } from './lib/model';
 import { applyCoding, autofill, learn } from './lib/auto';
 import { importFile, kindOf } from './lib/read';
@@ -25,7 +25,7 @@ export interface Api {
   recode: (r: Receipt) => void;
   addFiles: (fs: FileList | File[]) => void;
   remove: (id: string) => void;
-  send: (r: Receipt) => Promise<void>;
+  send: (r: Receipt, mode?: SendMode) => Promise<void>;
   open: (id: string) => void;
   go: (t: Tab) => void;
 }
@@ -113,12 +113,12 @@ export default function App() {
       toast(files.length === 1 ? 'Receipt read.' : `${files.length} receipts read.`);
     },
     remove: (id) => { setReceipts(rs => rs.filter(r => r.id !== id)); deleteReceipt(id); setOpenId(''); },
-    send: async (r) => {
+    send: async (r, mode) => {
       try {
-        const res = await sendReceipt(r, setup!);
+        const res = await sendReceipt(r, setup!, mode);
         if (res === 'cancelled') { toast('Not sent.'); return; }
-        toast(res === 'shared' ? 'Oracle’s address is copied. Paste it into the To line.' : 'Receipt saved. Attach it to the email that opened.');
-        setTimeout(() => setConfirm(r), 800);
+        toast(res === 'shared' ? 'Oracle’s address is copied. Paste it into the To line.' : 'Receipt saved to Downloads. In the email, tap the paperclip and attach it.');
+        setTimeout(() => setConfirm(r), res === 'mailto' ? 2500 : 800);
       } catch (e: any) { toast(String(e?.message || e)); }
     },
     open: (id) => { setOpenId(id); history.pushState({ r: id }, ''); },

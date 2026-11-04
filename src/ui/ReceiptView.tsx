@@ -113,7 +113,14 @@ export default function ReceiptView({ api, r, onBack }: { api: Api; r: Receipt; 
       <div class="actions">
         {r.status === 'sent'
           ? <button onClick={() => set({ status: 'draft', sentAt: '' })}>Mark as not sent</button>
-          : <button class="primary big" disabled={!!miss.length || !!busy} onClick={() => api.send(r)}>Send to Oracle</button>}
+          : <>
+              <button class="primary big" disabled={!!miss.length || !!busy} onClick={() => api.send(r)}>Send to Oracle</button>
+              <p class="tip center">{(s.profile.sendMode || 'email') === 'email'
+                ? 'Opens an email with the address and subject filled in. The receipt is saved to Downloads: attach it with the paperclip.'
+                : 'Opens the share sheet with the receipt attached. Oracle’s address is copied: paste it into To.'}</p>
+              <button class="quiet" disabled={!!miss.length || !!busy} onClick={() => api.send(r, (s.profile.sendMode || 'email') === 'email' ? 'share' : 'email')}>
+                {(s.profile.sendMode || 'email') === 'email' ? 'Send with the receipt attached instead' : 'Send with the address filled in instead'}</button>
+            </>}
         <button onClick={() => api.recode(r)} disabled={!!busy}>Fill in again</button>
         <button onClick={rememberSupplier}>Always code this supplier like this</button>
       </div>

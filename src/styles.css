@@ -106,3 +106,4 @@ button.danger { color: var(--bad); }
 .welcome { padding-top: calc(28px + env(safe-area-inset-top)); }
 .welcome > button { margin-top: 10px; }
 @media (min-width: 700px) { main { padding-top: 8px; } }
+.tip.center { text-align: center; margin: -2px 0 0; }

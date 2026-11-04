@@ -2,6 +2,9 @@
 // Pure TypeScript, shared by the app and the tests.
 
 export type PaidBy = 'card' | 'me';
+/** 'email': an email opens with To, subject and coding filled in, and the receipt is saved for you to attach.
+ *  'share': the share sheet opens with the receipt attached; Oracle's address is copied for you to paste. */
+export type SendMode = 'email' | 'share';
 export type Kind = 'image' | 'pdf' | 'docx';
 export type Need = 'meal' | 'route' | 'nights' | 'attendees';
 
@@ -11,6 +14,7 @@ export interface Profile {
   cardLast4: string;      // only the last four digits are ever kept
   homeCurrency: string;
   oracleEmail: string;    // Oracle's receipt address
+  sendMode: SendMode;     // how Send to Oracle works
 }
 
 /** A non-project account: Oracle's account string is Company-CostCentre-DetailCode-Analysis-SOF-Spare. */
@@ -158,7 +162,7 @@ export const MEALS = ['Breakfast', 'Lunch', 'Dinner'];
 export function blankSetup(): Setup {
   return {
     version: 1, done: false,
-    profile: { name: '', email: '', cardLast4: '', homeCurrency: 'GBP', oracleEmail: ORACLE_EMAIL },
+    profile: { name: '', email: '', cardLast4: '', homeCurrency: 'GBP', oracleEmail: ORACLE_EMAIL, sendMode: 'email' },
     accounts: [], projects: [], categories: DEFAULT_CATEGORIES.map(x => ({ ...x, needs: [...x.needs] })), rules: [], trips: [], defaultCharge: '',
   };
 }

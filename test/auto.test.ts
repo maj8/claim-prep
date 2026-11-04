@@ -150,3 +150,16 @@ test('a codes list survives the round trip through a link', async () => {
   assert.equal(codesFromHash(new URL(link).hash), csv);
   assert.equal(codesFromHash('#nothing'), null);
 });
+
+test('the email link has Oracle as recipient and the subject filled in', async () => {
+  const { mailtoUrl } = await import('../src/lib/send');
+  const s = setup();
+  const r = autofill(blankReceipt('t.jpg', 'image/jpeg', 'image'), TAXI, s, TODAY);
+  const e = buildEmail(r, s);
+  const u = mailtoUrl(e.to, e.subject, e.body);
+  assert.ok(u.startsWith('mailto:evkh.fa.expenses.incoming@workflow.email.uk-london-1.ocs.oraclecloud.com?subject='));
+  const q = new URL(u);
+  assert.equal(q.searchParams.get('subject'), e.subject);
+  assert.match(q.searchParams.get('body')!, /Account: 10-10019-431406-MJAMESYY-NDRI-9999999/);
+  assert.ok(u.length < 2000);
+});
