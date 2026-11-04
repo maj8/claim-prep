@@ -43,7 +43,7 @@ export async function sendReceipt(r: Receipt, s: Setup, mode: SendMode = s.profi
 function openEmail(file: File, to: string, subject: string, body: string): SendResult {
   download(file.name, file);
   const note = `\n\n(Receipt to attach: ${file.name}, saved in Downloads.)`;
-  setTimeout(() => { location.href = mailtoUrl(to, subject, body + note); }, 600);   // let the download start first
+  setTimeout(() => { location.href = mailtoUrl(to, subject, body + note); }, 1500);   // let the download finish being set up first
   return 'mailto';
 }
 

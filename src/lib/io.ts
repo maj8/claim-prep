@@ -87,11 +87,16 @@ export function setupFromJson(current: Setup, text: string): Setup {
 }
 
 export function download(name: string, data: Blob | string, type = 'text/plain') {
+  // A File carrying its own name and type, and a link that stays in the page for a while: Chrome on
+  // Android otherwise sometimes saves the file named after the website with no .jpg/.pdf on the end.
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data;
+  const file = new File([blob], name, { type: blob.type || type });
+  const url = URL.createObjectURL(file);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  a.href = url; a.download = name; a.type = file.type; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => a.remove(), 10000);
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
 }
 
 // ---- Sharing a codes list as a link ---------------------------------------------------------
