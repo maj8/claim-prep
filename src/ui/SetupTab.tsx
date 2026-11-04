@@ -2,8 +2,9 @@ import { useRef, useState } from 'preact/hooks';
 import type { Api } from '../app';
 import type { Account, Category, Need, Project, Rule, Setup } from '../lib/model';
 import { DEFAULT_CATEGORIES, ORACLE_EMAIL, newId } from '../lib/model';
-import { CODES_CSV_TEMPLATE, codesToCsv, download, importCodesCsv, setupFromJson, setupToJson } from '../lib/io';
+import { CODES_CSV_TEMPLATE, codesLink, codesToCsv, download, importCodesCsv, setupFromJson, setupToJson } from '../lib/io';
 import { Select, Sheet, Text, toast } from './bits';
+import { copyText } from '../lib/send';
 import { CURRENCIES, chargeOptions } from './ReceiptView';
 
 export function ProfileForm({ s, onChange }: { s: Setup; onChange: (s: Setup) => void }) {
@@ -122,6 +123,7 @@ export default function SetupTab({ api }: { api: Api }) {
         <div class="row wrap">
           <button onClick={imp.open}>Load a list (CSV or setup file)</button>
           <button onClick={() => download('Claim Prep codes.csv', '﻿' + codesToCsv(s), 'text/csv')}>Download my list</button>
+          <button onClick={() => copyText(codesLink(new URL(import.meta.env.BASE_URL, location.href).href, codesToCsv(s))).then(() => toast('Link copied. Paste it into an email or message: tapping it loads your list.'))}>Copy a link to my list</button>
           <button class="quiet" onClick={() => download('Claim Prep codes template.csv', '﻿' + CODES_CSV_TEMPLATE, 'text/csv')}>Blank template</button>
         </div>
         {imp.el}

@@ -6,6 +6,7 @@ import { importFile, kindOf } from './lib/read';
 import { toHome } from './lib/fx';
 import { deleteReceipt, loadReceipts, loadSetup, persist, saveFile, savePreview, saveReceipt, saveSetup, takeInbox } from './lib/store';
 import { sendReceipt } from './lib/send';
+import { codesFromHash, importCodesCsv, parseCsv } from './lib/io';
 import { Toaster, toast } from './ui/bits';
 import ReceiptsTab from './ui/ReceiptsTab';
 import ReceiptView from './ui/ReceiptView';
@@ -36,6 +37,14 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('receipts');
   const [openId, setOpenId] = useState('');
   const [confirm, setConfirm] = useState<Receipt | null>(null);
+  const [linkCsv, setLinkCsv] = useState<string | null>(null);
+
+  // A codes list sent as a link (…/claim-prep/#codes=…): ask, then load it.
+  useEffect(() => {
+    const check = () => { const csv = codesFromHash(location.hash); if (csv) setLinkCsv(csv); };
+    check(); addEventListener('hashchange', check); return () => removeEventListener('hashchange', check);
+  }, []);
+  const linkRows = linkCsv ? parseCsv(linkCsv).slice(1) : [];
 
   useEffect(() => {
     (async () => {
@@ -116,8 +125,27 @@ export default function App() {
     go: (t) => { setTab(t); setOpenId(''); },
   }), [setup, receipts, busy]);
 
+
+  const linkSheet = linkCsv && setup ? (
+    <div class="sheet-bg"><div class="sheet small">
+      <h2>Load this list of codes?</h2>
+      <p>{linkRows.length} account{linkRows.length === 1 ? '' : 's'} or project{linkRows.length === 1 ? '' : 's'} sent as a link:</p>
+      <ul class="plain rows">{linkRows.slice(0, 8).map(r => <li><b>{r[1] || r[3] || r[5]}</b><span>{r[0] === 'project' ? `Project ${r[5]}` : `${r[2]} · ${r[3]} · ${r[4]}`}</span></li>)}</ul>
+      {linkRows.length > 8 && <p class="tip">…and {linkRows.length - 8} more.</p>}
+      <p class="tip">They are added to your accounts and projects. Ones you already have are updated, not doubled.</p>
+      <div class="row">
+        <button onClick={() => { setLinkCsv(null); history.replaceState(null, '', location.pathname); }}>No</button>
+        <button class="primary" onClick={() => {
+          const res = importCodesCsv(setup, linkCsv);
+          api.saveSetup({ ...res.setup, defaultCharge: res.setup.defaultCharge || (res.setup.accounts[0] ? 'a:' + res.setup.accounts[0].id : res.setup.projects[0] ? 'p:' + res.setup.projects[0].id : '') }); setLinkCsv(null); history.replaceState(null, '', location.pathname);
+          toast(`${res.added} added, ${res.updated} updated${res.skipped.length ? `, ${res.skipped.length} skipped` : ''}.`);
+        }}>Load them</button>
+      </div>
+    </div></div>
+  ) : null;
+
   if (!setup) return <div class="splash">Claim Prep</div>;
-  if (!setup.done) return <><Welcome api={api} /><Toaster /></>;
+  if (!setup.done) return <><Welcome api={api} />{linkSheet}<Toaster /></>;
 
   const open = receipts.find(r => r.id === openId);
   const toCheck = receipts.filter(r => status(r, setup) === 'check').length;
@@ -149,6 +177,7 @@ export default function App() {
           </div>
         </div></div>
       )}
+      {linkSheet}
       <Toaster />
     </div>
   );

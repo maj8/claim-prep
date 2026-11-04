@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Api } from '../app';
 import type { Account, Project, Setup } from '../lib/model';
 import { newId } from '../lib/model';
@@ -12,6 +12,10 @@ export default function Welcome({ api }: { api: Api }) {
   const [acc, setAcc] = useState<Account>({ id: newId(), label: '', company: '10', costCentre: '', analysis: '', sof: '' });
   const [prj, setPrj] = useState<Project>({ id: newId(), label: '', number: '', task: '1', expOrg: '', approver: '', costCentre: '', analysis: 'A0000000', sof: 'DOPS' });
   const imp = useImport(api, () => s, n => setS(n));
+  // Lists loaded from a link arrive in the app's setup: take them in here too.
+  useEffect(() => {
+    setS(cur => ({ ...cur, accounts: api.setup.accounts, projects: api.setup.projects, defaultCharge: cur.defaultCharge || api.setup.defaultCharge }));
+  }, [api.setup.accounts, api.setup.projects]);
   const p = s.profile;
 
   const finish = () => { api.saveSetup({ ...s, done: true }); toast('All set. Take a photo of a receipt to start.'); };

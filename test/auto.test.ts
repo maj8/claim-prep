@@ -141,3 +141,12 @@ test('no university card: receipts are claimed back to you, and card-only types 
   assert.match(cardOnlyWarning(cloud, s), /only accepts/);
   assert.equal(buildEmail(meal, s).body.includes('Paid by: Me: to be reimbursed'), true);
 });
+
+test('a codes list survives the round trip through a link', async () => {
+  const { codesLink, codesFromHash } = await import('../src/lib/io');
+  const csv = 'kind,name,cost_centre,analysis,sof\r\naccount,"MASTS themes, forums – é",10021,FOHELPYY,FRFG';
+  const link = codesLink('https://maj8.github.io/claim-prep/', csv);
+  assert.match(link, /^https:\/\/maj8\.github\.io\/claim-prep\/#codes=[A-Za-z0-9_-]+$/);
+  assert.equal(codesFromHash(new URL(link).hash), csv);
+  assert.equal(codesFromHash('#nothing'), null);
+});

@@ -93,3 +93,23 @@ export function download(name: string, data: Blob | string, type = 'text/plain')
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+
+// ---- Sharing a codes list as a link ---------------------------------------------------------
+// The list travels in the part of the address after "#", which browsers never send to a server.
+
+export function codesLink(base: string, csv: string): string {
+  const bytes = new TextEncoder().encode(csv);
+  let bin = ''; bytes.forEach(b => (bin += String.fromCharCode(b)));
+  const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return base.replace(/#.*$/, '') + '#codes=' + b64;
+}
+
+export function codesFromHash(hash: string): string | null {
+  const m = hash.match(/[#&]codes=([A-Za-z0-9_-]+)/);
+  if (!m) return null;
+  try {
+    const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+  } catch { return null; }
+}
