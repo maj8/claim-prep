@@ -118,3 +118,14 @@ export function codesFromHash(hash: string): string | null {
     return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
   } catch { return null; }
 }
+
+/** Plain words for what loading a codes list did. */
+export function importSummary(r: { added: number; updated: number; skipped: string[] }): string {
+  const n = r.added + r.updated + r.skipped.length;
+  if (!r.added && r.updated && !r.skipped.length) return `All ${r.updated} were already in your setup on this phone, so nothing new was needed.`;
+  const parts = [`${r.added} new`];
+  if (r.updated) parts.push(`${r.updated} already there (brought up to date)`);
+  if (r.skipped.length) parts.push(`${r.skipped.length} not loaded`);
+  return `Loaded ${r.added + r.updated} of ${n}: ${parts.join(', ')}.`;
+}
+

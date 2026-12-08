@@ -6,7 +6,7 @@ const csv = readFileSync(file, 'utf8').replace(/^﻿/, '');
 const b64 = Buffer.from(csv, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const link = base + '#codes=' + b64;
 console.log('link length', link.length);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const browser = await chromium.launch({ executablePath: process.env.CHROME });
 const page = await (await browser.newContext({ ...devices['Pixel 7'] })).newPage();
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.goto(link);

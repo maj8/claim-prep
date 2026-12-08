@@ -4,7 +4,7 @@ import { useRestoreLink } from './Backup';
 import type { Api } from '../app';
 import type { Account, Category, Need, Project, Rule, Setup } from '../lib/model';
 import { DEFAULT_CATEGORIES, ORACLE_EMAIL, newId } from '../lib/model';
-import { CODES_CSV_TEMPLATE, codesLink, codesToCsv, download, importCodesCsv, setupFromJson, setupToJson } from '../lib/io';
+import { importSummary, CODES_CSV_TEMPLATE, codesLink, codesToCsv, download, importCodesCsv, setupFromJson, setupToJson } from '../lib/io';
 import { Seg, Select, Sheet, Text, toast } from './bits';
 import { copyText } from '../lib/send';
 import { CURRENCIES, chargeOptions } from './ReceiptView';
@@ -80,7 +80,7 @@ export function useImport(api: Api, current: () => Setup, onDone?: (s: Setup) =>
       } else {
         const res = importCodesCsv(current(), text);
         api.saveSetup(res.setup); onDone?.(res.setup);
-        toast(`${res.added} added, ${res.updated} updated${res.skipped.length ? `, ${res.skipped.length} rows skipped` : ''}.`);
+        toast(importSummary(res));
         if (res.skipped.length) setTimeout(() => alert(res.skipped.join('\n')), 300);
       }
     } catch (err: any) { toast(String(err?.message || err)); }

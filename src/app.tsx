@@ -6,7 +6,7 @@ import { importFile, kindOf } from './lib/read';
 import { toHome } from './lib/fx';
 import { deleteReceipt, loadReceipts, loadSetup, persist, saveFile, savePreview, saveReceipt, saveSetup, takeInbox } from './lib/store';
 import { sendReceipt } from './lib/send';
-import { codesFromHash, importCodesCsv, parseCsv } from './lib/io';
+import { codesFromHash, importCodesCsv, importSummary, parseCsv } from './lib/io';
 import { decodeSetup, markBackedUp, setupCodeFromHash } from './lib/backup';
 import { Toaster, toast } from './ui/bits';
 import ReceiptsTab from './ui/ReceiptsTab';
@@ -144,7 +144,7 @@ export default function App() {
         <button class="primary" onClick={() => {
           const res = importCodesCsv(setup, linkCsv);
           api.saveSetup({ ...res.setup, defaultCharge: res.setup.defaultCharge || (res.setup.accounts[0] ? 'a:' + res.setup.accounts[0].id : res.setup.projects[0] ? 'p:' + res.setup.projects[0].id : '') }); setLinkCsv(null); history.replaceState(null, '', location.pathname);
-          toast(`${res.added} added, ${res.updated} updated${res.skipped.length ? `, ${res.skipped.length} skipped` : ''}.`);
+          toast(importSummary(res)); if (res.skipped.length) setTimeout(() => alert(res.skipped.join('\n')), 300);
         }}>Load them</button>
       </div>
     </div></div>
