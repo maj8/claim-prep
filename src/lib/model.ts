@@ -82,6 +82,7 @@ export interface Setup {
   rules: Rule[];
   trips: Trip[];
   defaultCharge: string;
+  backedUp?: string;      // fingerprint of the setup when a backup or restore link was last made
 }
 
 export interface Receipt {

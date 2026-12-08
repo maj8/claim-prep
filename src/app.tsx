@@ -7,6 +7,7 @@ import { toHome } from './lib/fx';
 import { deleteReceipt, loadReceipts, loadSetup, persist, saveFile, savePreview, saveReceipt, saveSetup, takeInbox } from './lib/store';
 import { sendReceipt } from './lib/send';
 import { codesFromHash, importCodesCsv, parseCsv } from './lib/io';
+import { decodeSetup, markBackedUp, setupCodeFromHash } from './lib/backup';
 import { Toaster, toast } from './ui/bits';
 import ReceiptsTab from './ui/ReceiptsTab';
 import ReceiptView from './ui/ReceiptView';
@@ -38,10 +39,15 @@ export default function App() {
   const [openId, setOpenId] = useState('');
   const [confirm, setConfirm] = useState<Receipt | null>(null);
   const [linkCsv, setLinkCsv] = useState<string | null>(null);
+  const [linkSetup, setLinkSetup] = useState<Setup | null>(null);
 
   // A codes list sent as a link (…/claim-prep/#codes=…): ask, then load it.
   useEffect(() => {
-    const check = () => { const csv = codesFromHash(location.hash); if (csv) setLinkCsv(csv); };
+    const check = () => {
+      const csv = codesFromHash(location.hash); if (csv) setLinkCsv(csv);
+      const code = setupCodeFromHash(location.hash);
+      if (code) decodeSetup(code).then(setLinkSetup).catch(e => { toast(String(e?.message || e)); history.replaceState(null, '', location.pathname); });
+    };
     check(); addEventListener('hashchange', check); return () => removeEventListener('hashchange', check);
   }, []);
   const linkRows = linkCsv ? parseCsv(linkCsv).slice(1) : [];
@@ -144,8 +150,23 @@ export default function App() {
     </div></div>
   ) : null;
 
+  const clearHash = () => history.replaceState(null, '', location.pathname);
+  const restoreSheet = linkSetup && setup ? (
+    <div class="sheet-bg"><div class="sheet small">
+      <h2>Put your settings back?</h2>
+      <p>This restore link holds the settings for <b>{linkSetup.profile.name || 'Claim Prep'}</b>: {linkSetup.accounts.length} account{linkSetup.accounts.length === 1 ? '' : 's'}, {linkSetup.projects.length} project{linkSetup.projects.length === 1 ? '' : 's'}, {linkSetup.rules.length} supplier rule{linkSetup.rules.length === 1 ? '' : 's'} and {linkSetup.trips.length} trip{linkSetup.trips.length === 1 ? '' : 's'}.</p>
+      {setup.done && <p class="warn"><b>This replaces the settings on this phone.</b> Your receipts are kept.</p>}
+      <div class="row">
+        <button onClick={() => { setLinkSetup(null); clearHash(); }}>No</button>
+        <button class="primary" onClick={() => {
+          api.saveSetup(markBackedUp(linkSetup)); setLinkSetup(null); clearHash(); toast('Settings put back.');
+        }}>Put them back</button>
+      </div>
+    </div></div>
+  ) : null;
+
   if (!setup) return <div class="splash">Claim Prep</div>;
-  if (!setup.done) return <><Welcome api={api} />{linkSheet}<Toaster /></>;
+  if (!setup.done) return <><Welcome api={api} />{linkSheet}{restoreSheet}<Toaster /></>;
 
   const open = receipts.find(r => r.id === openId);
   const toCheck = receipts.filter(r => status(r, setup) === 'check').length;
@@ -178,6 +199,7 @@ export default function App() {
         </div></div>
       )}
       {linkSheet}
+      {restoreSheet}
       <Toaster />
     </div>
   );

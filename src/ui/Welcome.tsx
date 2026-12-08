@@ -30,6 +30,16 @@ export default function Welcome({ api }: { api: Api }) {
           <li>Everything stays on this phone. There is no account to create.</li>
           <li>Two minutes of setup, then most receipts need only a check.</li>
         </ul>
+        <div class="warn">
+          <b>Used Claim Prep on this phone before?</b> If your settings have gone, the browser has cleared the app's stored data
+          (clearing browsing data, a cleaning app, or the phone running short of space can do this). Nothing was sent anywhere; it was only on the phone.
+          <ul class="plain">
+            <li>Open the <b>restore link</b> you emailed yourself (search your email for "Claim Prep restore link"). It puts everything back.</li>
+            <li>Or load your backup file.</li>
+            <li>Also check you opened Claim Prep from your usual home-screen icon: another browser or address has its own separate, empty copy.</li>
+          </ul>
+          <button onClick={imp.open}>Load my backup file</button>
+        </div>
         <button class="primary big" onClick={() => setStep(1)}>Set up</button>
         <button class="quiet" onClick={imp.open}>I have a setup file or codes list</button>
         {imp.el}

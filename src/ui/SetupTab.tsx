@@ -1,4 +1,6 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { markBackedUp, needsBackup } from '../lib/backup';
+import { useRestoreLink } from './Backup';
 import type { Api } from '../app';
 import type { Account, Category, Need, Project, Rule, Setup } from '../lib/model';
 import { DEFAULT_CATEGORIES, ORACLE_EMAIL, newId } from '../lib/model';
@@ -73,7 +75,7 @@ export function useImport(api: Api, current: () => Setup, onDone?: (s: Setup) =>
     const text = await f.text();
     try {
       if (/^\s*\{/.test(text)) {
-        const s = setupFromJson(current(), text); api.saveSetup(s); onDone?.(s);
+        const s = markBackedUp(setupFromJson(current(), text)); api.saveSetup(s); onDone?.(s);
         toast(`Loaded ${s.accounts.length} accounts, ${s.projects.length} projects and ${s.rules.length} supplier rules.`);
       } else {
         const res = importCodesCsv(current(), text);
@@ -96,6 +98,9 @@ export default function SetupTab({ api }: { api: Api }) {
   const [open, setOpen] = useState<string>('codes');
   const imp = useImport(api, () => api.setup);
   const backup = useImport(api, () => api.setup);
+  const restore = useRestoreLink(api);
+  const [kept, setKept] = useState<boolean | null>(null);
+  useEffect(() => { navigator.storage?.persisted?.().then(setKept).catch(() => {}); }, []);
   const sec = (id: string, title: string, sub: string) => (
     <button class={'sec' + (open === id ? ' on' : '')} onClick={() => setOpen(open === id ? '' : id)}><b>{title}</b><span>{sub}</span></button>
   );
@@ -152,14 +157,23 @@ export default function SetupTab({ api }: { api: Api }) {
 
       {sec('backup', 'Backup and new phone', 'Move your setup')}
       {open === 'backup' && <div class="card">
-        <p class="tip">Your setup lives only on this phone. Save a backup to move it to a new phone, or share your codes and rules with a colleague (without your name or card).</p>
+        <p class="tip">Your setup lives only in this phone's browser, and the browser can clear it (for example when you clear browsing data or the phone is short of space).
+          The easiest protection is a restore link in your own email: opening it on the phone puts everything back.</p>
+        {needsBackup(s) && <p class="warn"><b>Not backed up.</b> Your settings have changed since your last backup.</p>}
         <div class="row wrap">
-          <button onClick={() => download('Claim Prep backup.json', setupToJson(s, true), 'application/json')}>Save my backup</button>
+          <button class="primary" onClick={restore.email}>Email me a restore link</button>
+          <button onClick={restore.copy}>Copy the restore link</button>
+        </div>
+        <p class="tip">Or keep a file. Save it somewhere off the phone, such as Google Drive or Dropbox.</p>
+        <div class="row wrap">
+          <button onClick={() => { download('Claim Prep backup.json', setupToJson(s, true), 'application/json'); save(markBackedUp(s)); }}>Save my backup</button>
           <button onClick={() => download('Claim Prep setup to share.json', setupToJson(s, false), 'application/json')}>Save a copy to share</button>
           <button onClick={backup.open}>Load a backup</button>
         </div>
         {backup.el}
         <p class="tip">Receipts are not in the backup. Send them to Oracle before changing phone.</p>
+        <p class="tip">{kept === true ? 'This browser has agreed to keep the app’s data even when the phone is short of space.'
+          : kept === false ? 'This browser has not promised to keep the app’s data when the phone is short of space. Adding Claim Prep to your home screen usually helps.' : ''}</p>
       </div>}
 
       {sec('about', 'About and privacy', 'Where your data goes')}

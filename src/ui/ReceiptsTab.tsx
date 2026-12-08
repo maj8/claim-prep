@@ -6,6 +6,7 @@ import { codingSheet, reportGroups } from '../lib/oracle';
 import { download } from '../lib/io';
 import { getPreview } from '../lib/store';
 import { Chip, fmtDate, fmtMoney } from './bits';
+import { BackupBanner } from './Backup';
 
 export function Thumb(p: { id: string; kind: string; big?: boolean }) {
   const [url, setUrl] = useState('');
@@ -31,6 +32,7 @@ export default function ReceiptsTab({ api }: { api: Api }) {
   return (
     <main>
       <header class="top"><h1>Claim Prep</h1><span class="who">{setup.profile.name}</span></header>
+      <BackupBanner api={api} />
       <div class="add">
         <button class="primary big" onClick={() => cam.current?.click()}>Take a photo</button>
         <button class="big" onClick={() => pick.current?.click()}>Add a file</button>
